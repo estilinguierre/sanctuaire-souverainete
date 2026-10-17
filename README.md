@@ -18,6 +18,7 @@ Le **Sanctuaire de Souveraineté** est un site web dédié à la promotion et la
 - 📝 Formulaire de contact fonctionnel
 - 🚀 Performance optimisée
 - ♿ Accessibilité améliorée
+- 🗂️ [Plaquettes pédagogiques](plaquettes/) trilingues FR · PT-BR · EN à imprimer (A4 paysage)
 
 ## 🛠️ Technologies Utilisées
 

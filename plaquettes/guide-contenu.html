@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide pédagogique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<header class="g-top">
+  <a href="index.html">← Plaquettes pédagogiques</a>
+  <nav>
+    <a href="#carte">La carte</a>
+    <a href="#matieres">Matières</a>
+    <a href="#activites">Activités</a>
+    <a href="#ajouter">Ajouter une série</a>
+    <a href="guide-impression.html">Guide d'impression →</a>
+  </nav>
+</header>
+
+<main>
+  <h1><img src="icons/1F4D6.svg" alt="" width="44" height="44" style="vertical-align:-10px"> Guide pédagogique &amp; de contenu</h1>
+  <p class="lead">Comment lire une carte trilingue, quelles matières sont couvertes, des idées d'activités en classe ou à la maison, et comment créer vos propres séries.</p>
+
+  <div class="langs">
+    <div class="card"><b>PT-BR</b><br>Cada cartão mostra o nome em francês (maiúsculas), o nome em português do Brasil logo abaixo e o inglês em itálico. 6 famílias, 31 matérias e 49 séries. Novas séries são adicionadas no arquivo <code>assets/data.js</code>.</div>
+    <div class="card"><b>EN</b><br>Each card shows the French name (capitals), the Brazilian Portuguese name right below, and English in italics. 6 families, 31 subjects and 49 series. New series are added in the <code>assets/data.js</code> file.</div>
+  </div>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="carte"><span class="n">1</span> Lire une carte : la hiérarchie trilingue</h2>
+  <figure>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Anatomie d'une carte et d'une carte couverture">
+      <!-- carte item -->
+      <g transform="translate(40,14)">
+        <rect width="140" height="196" fill="#fff" stroke="#888" stroke-dasharray="4 3"/>
+        <g stroke="#555" fill="none" stroke-width=".8"><circle cx="30" cy="16" r="5"/><line x1="23" y1="16" x2="37" y2="16"/><line x1="30" y1="9" x2="30" y2="23"/></g>
+        <image href="icons/1F404.svg" x="34" y="32" width="72" height="72"/>
+        <text x="70" y="128" text-anchor="middle" font-size="15" font-weight="700">VACHE</text>
+        <rect x="56" y="134" width="28" height="1.6" fill="#2e7d32"/>
+        <text x="70" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#1f5e23">vaca</text>
+        <text x="70" y="163" text-anchor="middle" font-size="10" font-style="italic" fill="#6b7280">cow</text>
+        <rect y="182" width="140" height="14" fill="#2e7d32"/>
+        <text x="7" y="192" font-size="6.5" fill="#fff" font-weight="700">ANIMAUX DE LA FERME</text>
+        <text x="133" y="192" font-size="6.5" fill="#fff" font-weight="700" text-anchor="end">1/7</text>
+      </g>
+      <g font-size="11.5" fill="#1d2430">
+        <line x1="185" y1="30" x2="215" y2="30" stroke="#c62828"/><text x="220" y="34"><tspan font-weight="700">Repère de perçage</tspan> — 8 mm / 15 mm</text>
+        <line x1="150" y1="70" x2="215" y2="64" stroke="#7b8696"/><text x="220" y="68"><tspan font-weight="700">Visuel</tspan> — icône OpenMoji, couleur, forme, nombre ou élément</text>
+        <line x1="160" y1="124" x2="215" y2="104" stroke="#7b8696"/><text x="220" y="108"><tspan font-weight="700">1 · FRANÇAIS</tspan> — majuscules d'imprimerie, gras</text>
+        <line x1="140" y1="146" x2="215" y2="134" stroke="#7b8696"/><text x="220" y="138"><tspan font-weight="700">2 · português (Brasil)</tspan> — juste en dessous, couleur de la famille</text>
+        <line x1="135" y1="160" x2="215" y2="164" stroke="#7b8696"/><text x="220" y="168"><tspan font-weight="700">3 · english</tspan> — italique gris (option)</text>
+        <line x1="185" y1="203" x2="215" y2="198" stroke="#7b8696"/><text x="220" y="202"><tspan font-weight="700">Pied</tspan> — série + numéro pour ranger les cartes</text>
+      </g>
+      <g font-size="11" fill="#4a5566">
+        <text x="40" y="236" font-weight="700" fill="#1d2430">Carte couverture (avant chaque série)</text>
+        <text x="40" y="254">Famille · grande icône · titre FR / PT-BR / EN · description courte dans les trois langues ·</text>
+        <text x="40" y="270">nombre de cartes. Elle sert aussi de séparateur sur l'anneau.</text>
+      </g>
+    </svg>
+    <figcaption>La hiérarchie est fixe sur toutes les cartes : l'élève repère toujours le français au même endroit, puis sa traduction juste en dessous.</figcaption>
+  </figure>
+  <div class="note"><strong>Pourquoi le français en majuscules d'imprimerie ?</strong> C'est l'écriture la plus lisible pour les jeunes lecteurs et les non-francophones : lettres séparées, sans ligatures. Le portugais en minuscules montre la forme écrite courante.</div>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="matieres"><span class="n">2</span> Les 6 familles et 31 matières</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Famille</th><th>Matières</th></tr>
+    <tr><td><strong style="color:#2E7D32">1 · Découvrir le monde</strong></td><td>Animaux &amp; monde vivant (7 séries animales) · Plantes &amp; jardin · Corps humain &amp; santé · Temps, saisons &amp; météo</td></tr>
+    <tr><td><strong style="color:#E65100">2 · Vie quotidienne</strong></td><td>Objets &amp; mobilier · Matériel, atelier &amp; outils · Alimentation &amp; cuisine · Transports &amp; mobilité</td></tr>
+    <tr><td><strong style="color:#1565C0">3 · Société &amp; citoyenneté</strong></td><td>Métiers &amp; orientation · Émotions &amp; compétences sociales · Ville &amp; services · Histoire &amp; patrimoine · Économie</td></tr>
+    <tr><td><strong style="color:#00838F">4 · Territoires</strong></td><td>Pays &amp; géographie · Terre &amp; géologie · Espace &amp; astronomie · Écologie &amp; environnement</td></tr>
+    <tr><td><strong style="color:#6A1B9A">5 · Fondations</strong></td><td>Couleurs &amp; nuances · Formes &amp; repères spatiaux · Mathématiques &amp; logique · Lecture &amp; écriture · Langues &amp; communication</td></tr>
+    <tr><td><strong style="color:#C62828">6 · Sciences &amp; techniques</strong></td><td>Sciences &amp; expériences · Physique-chimie · Tableau périodique · Matières &amp; matériaux · Numérique &amp; informatique · Architecture &amp; construction · Arts visuels · Musique &amp; sons · Sport &amp; motricité</td></tr>
+  </table>
+  </div>
+  <p><strong>Dans la plateforme :</strong> les séries animales sont en accès direct dans la barre d'en-tête. Le bouton <strong>📚 Toutes les matières</strong> ouvre le menu complet : un clic sur une matière ajoute toutes ses séries, un clic sur une pastille ajoute une seule série. Un second clic retire. Lien direct possible : <code>index.html#ferme,savane,couleurs</code>.</p>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="activites"><span class="n">3</span> Idées d'activités</h2>
+  <div class="grid2">
+    <div class="card act"><img src="icons/1F9E9.svg" alt=""><div><h3>Memory trilingue</h3><p>Option « Cartes en double ». Retourner deux cartes : la paire est gagnée si l'élève dit le mot en français <em>et</em> en portugais.</p></div></div>
+    <div class="card act"><img src="icons/1F3AF.svg" alt=""><div><h3>Loto / Bingo</h3><p>L'enseignant lit un mot dans une langue, les élèves cherchent la carte. Changer de langue à chaque tour.</p></div></div>
+    <div class="card act"><img src="icons/1F440.svg" alt=""><div><h3>Jeu de Kim</h3><p>Montrer 5 cartes, en retirer une en secret : laquelle a disparu ? Nommer la carte dans les trois langues.</p></div></div>
+    <div class="card act"><img src="icons/1F91D.svg" alt=""><div><h3>Tri et catégories</h3><p>Mélanger plusieurs séries (ferme / forêt / océan, fruits / légumes) et les classer. Justifier à voix haute.</p></div></div>
+    <div class="card act"><img src="icons/1F4DD.svg" alt=""><div><h3>Dictée de mots</h3><p>Montrer le visuel : l'élève écrit le mot. Les cartes vierges servent à créer ses propres cartes.</p></div></div>
+    <div class="card act"><img src="icons/1F524.svg" alt=""><div><h3>Cacher une langue</h3><p>Plier un cache sur le français ou le portugais pour s'entraîner à traduire dans un sens puis dans l'autre.</p></div></div>
+  </div>
+
+  <h3>Progression conseillée</h3>
+  <ol class="steps">
+    <li><strong>Découvrir</strong> : couverture lue à voix haute, puis chaque carte avec le visuel.</li>
+    <li><strong>Reconnaître</strong> : désigner la carte quand on entend le mot (FR, puis PT-BR).</li>
+    <li><strong>Nommer</strong> : dire le mot en voyant seulement le visuel.</li>
+    <li><strong>Écrire</strong> : copier puis écrire de mémoire en majuscules d'imprimerie.</li>
+    <li><strong>Réinvestir</strong> : mélanger les séries, jouer, créer ses cartes vierges.</li>
+  </ol>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="ajouter"><span class="n">4</span> Ajouter ou modifier une série</h2>
+  <p>Tout le contenu se trouve dans un seul fichier : <code>plaquettes/assets/data.js</code>. Il se modifie directement sur GitHub (icône crayon ✏️), sans rien installer.</p>
+
+  <h3>Structure</h3>
+  <figure>
+    <svg viewBox="0 0 520 150" role="img" aria-label="Arborescence famille, matière, série, carte">
+      <g font-size="12">
+        <rect x="10" y="50" width="100" height="44" rx="8" fill="#e8f4ea" stroke="#2e7d32"/><text x="60" y="70" text-anchor="middle" font-weight="700">Famille</text><text x="60" y="85" text-anchor="middle" font-size="10">groups (6)</text>
+        <rect x="140" y="50" width="100" height="44" rx="8" fill="#e6eef8" stroke="#1565c0"/><text x="190" y="70" text-anchor="middle" font-weight="700">Matière</text><text x="190" y="85" text-anchor="middle" font-size="10">themes (31)</text>
+        <rect x="270" y="50" width="100" height="44" rx="8" fill="#fff3e8" stroke="#e65100"/><text x="320" y="70" text-anchor="middle" font-weight="700">Série</text><text x="320" y="85" text-anchor="middle" font-size="10">series + couverture</text>
+        <rect x="400" y="50" width="100" height="44" rx="8" fill="#f4ecf7" stroke="#6a1b9a"/><text x="450" y="70" text-anchor="middle" font-weight="700">Carte</text><text x="450" y="85" text-anchor="middle" font-size="10">items</text>
+        <g stroke="#7b8696" stroke-width="1.5"><line x1="110" y1="72" x2="140" y2="72"/><line x1="240" y1="72" x2="270" y2="72"/><line x1="370" y1="72" x2="400" y2="72"/></g>
+        <text x="260" y="130" text-anchor="middle" fill="#4a5566" font-size="11">Une série = 1 couverture + 7 cartes = exactement 1 feuille A4 (ou 15 cartes = 2 feuilles)</text>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>Modèle à copier</h3>
+<pre><code>{ id: "instruments-bresil", icon: "🥁",
+  name: { fr: "Musiques du Brésil", pt: "Músicas do Brasil", en: "Music of Brazil" },
+  desc: { fr: "Les instruments de la samba.",
+          pt: "Os instrumentos do samba.",
+          en: "The instruments of samba." },
+  items: [
+    ["🥁", "TAMBOUR", "tambor", "drum"],
+    ["🪇", "MARACAS", "maracas", "maracas"],
+    // … 7 cartes conseillées (ou 15)
+  ] },</code></pre>
+  <ol class="steps">
+    <li>Ouvrez <code>data.js</code>, trouvez la matière (ex. <code>id: "musique"</code>) et collez le bloc dans sa liste <code>series: [ … ]</code>.</li>
+    <li><code>id</code> : un mot unique, sans espace ni accent. Il sert pour les liens directs.</li>
+    <li>Le nom français s'écrit <strong>en MAJUSCULES</strong> (accents conservés : É, È, Ç).</li>
+    <li>Une série ajoutée dans la matière <code>animaux</code> apparaît automatiquement dans la barre des séries animales.</li>
+  </ol>
+
+  <h3>Types de visuels</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Écrire</th><th>Résultat</th><th>Exemple</th></tr>
+    <tr><td>un emoji</td><td>icône OpenMoji</td><td><code>"🦁"</code></td></tr>
+    <tr><td><code>#</code> + code couleur</td><td>pastille + 5 nuances</td><td><code>"#E53935"</code></td></tr>
+    <tr><td><code>shape:</code></td><td>forme géométrique</td><td><code>circle, square, triangle, rectangle, rhombus, star, hexagon</code></td></tr>
+    <tr><td><code>txt:</code></td><td>grand nombre ou lettre (+ points jusqu'à 20)</td><td><code>"txt:7"</code>, <code>"txt:A"</code></td></tr>
+    <tr><td><code>el:</code></td><td>case du tableau périodique</td><td><code>"el:26:Fe:55,845:tm"</code> — catégories <code>nm ng am ae md ha pt tm</code></td></tr>
+  </table>
+  </div>
+
+  <h3>Icônes : d'où viennent-elles ?</h3>
+  <p>Les visuels sont les icônes libres <a href="https://openmoji.org">OpenMoji</a> (licence CC BY-SA 4.0), copiées dans le dossier <code>plaquettes/icons/</code> pour fonctionner hors-ligne et s'imprimer nettement (format vectoriel SVG). Pour un nouvel emoji :</p>
+<pre><code># une seule fois : récupérer OpenMoji
+npm pack openmoji@15.1.0 &amp;&amp; tar xzf openmoji-15.1.0.tgz
+# copier les icônes utilisées par data.js
+node plaquettes/tools/build-icons.js package/color/svg</code></pre>
+  <div class="note">Sans cette étape, la carte s'affiche quand même avec l'emoji du système : rien ne casse, l'icône est seulement moins homogène.</div>
+</main>
+<footer>Plaquettes pédagogiques · Icônes OpenMoji — licence CC BY-SA 4.0 · <a href="https://openmoji.org">openmoji.org</a></footer>
+</body>
+</html>

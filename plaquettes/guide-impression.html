@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide d'impression</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<header class="g-top">
+  <a href="index.html">← Plaquettes pédagogiques</a>
+  <nav>
+    <a href="#reglages">Réglages</a>
+    <a href="#decoupe">Découpe</a>
+    <a href="#percage">Perçage</a>
+    <a href="#assemblage">Assemblage</a>
+    <a href="guide-contenu.html">Guide pédagogique →</a>
+  </nav>
+</header>
+
+<main>
+  <h1><img src="icons/1F5A8.svg" alt="" width="44" height="44" style="vertical-align:-10px"> Guide d'impression &amp; d'assemblage</h1>
+  <p class="lead">De la feuille A4 au jeu de cartes relié par un anneau : réglages imprimante, ordre de découpe, repère de perçage et assemblage.</p>
+
+  <div class="langs">
+    <div class="card"><b>PT-BR</b><br>Imprima em A4 paisagem, escala 100 %, sem margens. Corte primeiro as 4 faixas (linhas ✂ 1), depois cada faixa ao meio (linha ✂ 2). Fure na marca: 8 mm do topo, 15 mm da borda. Junte todos os cartões com uma argola.</div>
+    <div class="card"><b>EN</b><br>Print on A4 landscape, 100 % scale, no margins. First cut the 4 strips (✂ 1 lines), then cut each strip in half (✂ 2 line). Punch on the mark: 8 mm from the top, 15 mm from the edge. Gather all cards on one ring.</div>
+  </div>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="format"><span class="n">1</span> Le gabarit en un coup d'œil</h2>
+  <p>Chaque feuille A4 paysage (297 × 210 mm) porte <strong>8 cartes de 70 × 98 mm</strong>, groupées en <strong>4 bandes verticales continues de 2 cartes</strong>. Les cartes se touchent : entre deux cartes voisines il n'y a <strong>qu'un seul trait pointillé</strong>, donc un seul coup de lame.</p>
+
+  <figure>
+    <svg viewBox="0 0 330 250" role="img" aria-label="Schéma de la feuille A4 avec 4 bandes de 2 cartes">
+      <defs>
+        <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#e3e7ee" stroke-width="2"/></pattern>
+      </defs>
+      <g transform="translate(16,20)">
+        <rect x="0" y="0" width="297" height="210" fill="url(#hatch)" stroke="#7b8696"/>
+        <!-- bandes -->
+        <g>
+          <rect x="8.5" y="7" width="70" height="196" fill="#e3f0e4"/>
+          <rect x="78.5" y="7" width="70" height="196" fill="#e6eef8"/>
+          <rect x="148.5" y="7" width="70" height="196" fill="#e3f0e4"/>
+          <rect x="218.5" y="7" width="70" height="196" fill="#e6eef8"/>
+        </g>
+        <!-- trous -->
+        <g fill="none" stroke="#c62828" stroke-width=".8">
+          <circle cx="23.5" cy="15" r="2.5"/><circle cx="93.5" cy="15" r="2.5"/><circle cx="163.5" cy="15" r="2.5"/><circle cx="233.5" cy="15" r="2.5"/>
+          <circle cx="23.5" cy="113" r="2.5"/><circle cx="93.5" cy="113" r="2.5"/><circle cx="163.5" cy="113" r="2.5"/><circle cx="233.5" cy="113" r="2.5"/>
+        </g>
+        <!-- lignes de coupe uniques -->
+        <g stroke="#555" stroke-width=".7" stroke-dasharray="3 2">
+          <line x1="8.5" y1="-6" x2="8.5" y2="216"/><line x1="78.5" y1="-6" x2="78.5" y2="216"/><line x1="148.5" y1="-6" x2="148.5" y2="216"/><line x1="218.5" y1="-6" x2="218.5" y2="216"/><line x1="288.5" y1="-6" x2="288.5" y2="216"/>
+          <line x1="-6" y1="7" x2="303" y2="7"/><line x1="-6" y1="105" x2="303" y2="105"/><line x1="-6" y1="203" x2="303" y2="203"/>
+        </g>
+        <!-- numéros de cartes (ordre de remplissage par bande) -->
+        <g font-size="13" font-weight="700" fill="#1f4e79" text-anchor="middle">
+          <text x="43.5" y="62">1</text><text x="43.5" y="160">2</text>
+          <text x="113.5" y="62">3</text><text x="113.5" y="160">4</text>
+          <text x="183.5" y="62">5</text><text x="183.5" y="160">6</text>
+          <text x="253.5" y="62">7</text><text x="253.5" y="160">8</text>
+        </g>
+        <g font-size="8" fill="#4a5566" text-anchor="middle">
+          <text x="43.5" y="76">couverture</text>
+          <text x="43.5" y="196">BANDE 1</text><text x="113.5" y="196">BANDE 2</text><text x="183.5" y="196">BANDE 3</text><text x="253.5" y="196">BANDE 4</text>
+        </g>
+        <!-- repères de coupe -->
+        <g font-size="8" font-weight="700" fill="#c62828">
+          <text x="10" y="-9">✂1</text><text x="80" y="-9">✂1</text><text x="150" y="-9">✂1</text><text x="220" y="-9">✂1</text><text x="290" y="-9">✂1</text>
+          <text x="-15" y="103">✂2</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Feuille A4 paysage : marges 8,5 mm (gauche/droite) et 7 mm (haut/bas) · cartes numérotées dans l'ordre de remplissage, bande par bande · ✂1 = séparer les bandes, ✂2 = séparer les cartes.</figcaption>
+  </figure>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="reglages"><span class="n">2</span> Réglages de l'imprimante</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Paramètre</th><th>Valeur</th><th>Pourquoi</th></tr>
+    <tr><td>Format</td><td><strong>A4</strong></td><td>Le gabarit est calculé pour 297 × 210 mm.</td></tr>
+    <tr><td>Orientation</td><td><strong>Paysage</strong></td><td>Normalement choisie automatiquement.</td></tr>
+    <tr><td>Échelle</td><td><strong>100 %</strong> (taille réelle)</td><td>« Ajuster à la page » décale les cotes et le repère de perçage.</td></tr>
+    <tr><td>Marges</td><td><strong>Aucune</strong></td><td>Les marges sont déjà dans le gabarit.</td></tr>
+    <tr><td>Graphiques d'arrière-plan</td><td><strong>Activé</strong></td><td>Sinon les bandeaux de couleur disparaissent.</td></tr>
+    <tr><td>En-têtes et pieds de page</td><td><strong>Désactivés</strong></td><td>Évite l'URL et la date imprimées sur les cartes.</td></tr>
+    <tr><td>Recto-verso</td><td>Non</td><td>Les cartes sont imprimées au recto.</td></tr>
+  </table>
+  </div>
+  <div class="note warn"><strong>⚠ Contrôle avant une grande série :</strong> imprimez une feuille, puis mesurez une carte au réglet : elle doit faire <strong>70 × 98 mm</strong>. Un écart de 2–3 % signifie que l'échelle n'est pas à 100 %.</div>
+
+  <h3>Papier conseillé</h3>
+  <ul>
+    <li><strong>Bristol / papier cartonné 200 à 250 g/m²</strong> : rigide, se manipule bien, sans plastification.</li>
+    <li><strong>Papier 120–160 g/m² + plastification</strong> (pochettes 2 × 125 µm) : idéal en classe, lavable.</li>
+    <li>Papier 80 g/m² : réservé aux essais.</li>
+  </ul>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="decoupe"><span class="n">3</span> Découpe en deux temps</h2>
+  <ol class="steps">
+    <li><strong>Lignes ✂ 1 (verticales)</strong> : coupez les 5 traits verticaux. Vous obtenez <strong>4 bandes</strong> de 2 cartes. Les deux traits extérieurs servent seulement à retirer la marge.</li>
+    <li><strong>Lignes ✂ 2 (horizontales)</strong> : retirez les marges haute et basse, puis coupez chaque bande au milieu. Avec un massicot, empilez les 4 bandes et coupez-les d'un seul coup.</li>
+    <li>Rangez les cartes dans l'ordre de leur numéro (pied de carte, à droite : <code>3/7</code>). La couverture se place en premier.</li>
+  </ol>
+  <div class="note ok"><strong>Bilan :</strong> 4 coupes de séparation par feuille (3 verticales + 1 horizontale empilée) au lieu de 10 à 12 avec des cartes espacées.</div>
+  <p><strong>Outils :</strong> massicot ou rogneuse à lame (le plus précis), ou cutter + règle métallique + tapis de coupe. Coupez <em>sur</em> le pointillé : il fait 0,25 mm, il disparaît dans le trait de coupe.</p>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="percage"><span class="n">4</span> Le repère de perçage</h2>
+  <p>Chaque carte porte une cible (cercle + croix) dans sa partie haute. Son <strong>centre est à 8 mm du bord haut et à 15 mm du bord latéral</strong>. Dans les options, vous pouvez choisir le côté (gauche, droite ou les deux) et le diamètre du repère (Ø 4, 5 ou 6 mm) pour qu'il corresponde à votre outil.</p>
+
+  <figure>
+    <svg viewBox="0 0 340 380" role="img" aria-label="Cotation de la carte et du repère de perçage">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"/></marker>
+      </defs>
+      <!-- carte 70x98 mm à l'échelle 3 -->
+      <g transform="translate(70,50)">
+        <rect x="0" y="0" width="210" height="294" fill="#fff" stroke="#555" stroke-width="1.2" stroke-dasharray="6 4"/>
+        <!-- zones -->
+        <rect x="0" y="0" width="210" height="42" fill="#fdecea"/>
+        <rect x="0" y="42" width="210" height="132" fill="#f3f6fa"/>
+        <rect x="0" y="273" width="210" height="21" fill="#2e7d32"/>
+        <g font-size="11" fill="#7b8696" text-anchor="middle">
+          <text x="105" y="112">visuel (icône OpenMoji)</text>
+          <text x="105" y="205" font-size="16" font-weight="700" fill="#10141b">NOM FRANÇAIS</text>
+          <text x="105" y="228" font-size="13" font-weight="700" fill="#2e7d32">nome em português</text>
+          <text x="105" y="246" font-size="11" font-style="italic">name in English</text>
+          <text x="105" y="287" font-size="9" fill="#fff" font-weight="700">SÉRIE · n/N</text>
+        </g>
+        <!-- trou : centre (15 ; 8) mm → (45 ; 24) -->
+        <g stroke="#c62828" stroke-width="1.4" fill="none">
+          <circle cx="45" cy="24" r="7.5"/>
+          <line x1="34.5" y1="24" x2="55.5" y2="24"/><line x1="45" y1="13.5" x2="45" y2="34.5"/>
+        </g>
+        <!-- cote 15 mm -->
+        <g stroke="#1d2430" stroke-width=".9">
+          <line x1="0" y1="-28" x2="0" y2="-4"/><line x1="45" y1="-28" x2="45" y2="12"/>
+          <line x1="2" y1="-20" x2="43" y2="-20" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        </g>
+        <text x="22.5" y="-25" font-size="12" font-weight="700" text-anchor="middle">15</text>
+        <!-- cote 8 mm -->
+        <g stroke="#1d2430" stroke-width=".9">
+          <line x1="-30" y1="0" x2="-4" y2="0"/><line x1="-30" y1="24" x2="32" y2="24"/>
+          <line x1="-22" y1="2" x2="-22" y2="22" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        </g>
+        <text x="-34" y="16" font-size="12" font-weight="700" text-anchor="end">8</text>
+        <!-- cote 70 -->
+        <g stroke="#1d2430" stroke-width=".9">
+          <line x1="0" y1="298" x2="0" y2="318"/><line x1="210" y1="298" x2="210" y2="318"/>
+          <line x1="2" y1="312" x2="208" y2="312" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        </g>
+        <text x="105" y="326" font-size="12" font-weight="700" text-anchor="middle">70</text>
+        <!-- cote 98 -->
+        <g stroke="#1d2430" stroke-width=".9">
+          <line x1="214" y1="0" x2="236" y2="0"/><line x1="214" y1="294" x2="236" y2="294"/>
+          <line x1="230" y1="2" x2="230" y2="292" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        </g>
+        <text x="236" y="150" font-size="12" font-weight="700">98</text>
+        <!-- légende Ø -->
+        <line x1="52" y1="18" x2="95" y2="-2" stroke="#c62828" stroke-width=".9"/>
+        <text x="98" y="-2" font-size="11" fill="#c62828" font-weight="700">Ø 5 (4 / 6) — zone 14 mm</text>
+      </g>
+    </svg>
+    <figcaption>Cotation en millimètres (échelle 3:1) · centre du repère : 8 mm du haut, 15 mm du bord · la bande haute de 14 mm reste libre pour le perçage.</figcaption>
+  </figure>
+
+  <h3>Comment percer</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Outil</th><th>Ø</th><th>Conseil</th></tr>
+    <tr><td>Perforatrice 1 trou de bureau</td><td>≈ 6 mm</td><td>Choisir le repère Ø 6 mm. Viser la croix à travers la fenêtre de la perforatrice.</td></tr>
+    <tr><td>Emporte-pièce + maillet</td><td>4 / 5 / 6 mm</td><td>Sur une planche martyr en bois ou en polyéthylène. Très net, même plastifié.</td></tr>
+    <tr><td>Perceuse à colonne</td><td>5 mm</td><td>Paquet de cartes serré entre deux cartons rigides (serre-joint), foret à bois à pointe de centrage, vitesse lente.</td></tr>
+  </table>
+  </div>
+  <div class="note"><strong>Astuce série :</strong> percez une carte <em>gabarit</em> bien centrée, posez-la sur une pile de 5 à 10 cartes alignées en équerre et percez en suivant le trou du gabarit.</div>
+  <div class="note warn"><strong>⚠ Cartes plastifiées :</strong> plastifiez d'abord (cartes espacées d'au moins 4 mm dans la pochette), recoupez en laissant 2 mm de bord soudé, <strong>puis</strong> percez. Le trou reste à 5,5 mm du bord haut : la soudure de la pochette n'est pas coupée.</div>
+
+  <!-- ───────────────────────────────────────────── -->
+  <h2 id="assemblage"><span class="n">5</span> Assemblage sur anneau</h2>
+  <figure>
+    <svg viewBox="0 0 340 230" role="img" aria-label="Cartes réunies en éventail sur un anneau">
+      <g transform="translate(110,40)">
+        <g stroke="#7b8696" stroke-width="1" fill="#fff">
+          <g transform="rotate(-24 15 8)"><rect x="0" y="0" width="70" height="98" rx="1.5" fill="#e6eef8"/><rect x="0" y="91" width="70" height="7" fill="#1565c0" stroke="none"/></g>
+          <g transform="rotate(-12 15 8)"><rect x="0" y="0" width="70" height="98" rx="1.5" fill="#fff3e8"/><rect x="0" y="91" width="70" height="7" fill="#e65100" stroke="none"/></g>
+          <g transform="rotate(0 15 8)"><rect x="0" y="0" width="70" height="98" rx="1.5" fill="#f4ecf7"/><rect x="0" y="91" width="70" height="7" fill="#6a1b9a" stroke="none"/></g>
+          <g transform="rotate(12 15 8)"><rect x="0" y="0" width="70" height="98" rx="1.5" fill="#e8f4ea"/><rect x="0" y="91" width="70" height="7" fill="#2e7d32" stroke="none"/></g>
+        </g>
+        <circle cx="15" cy="8" r="2.5" fill="#fff" stroke="#555"/>
+        <circle cx="15" cy="-6" r="15" fill="none" stroke="#9aa3ad" stroke-width="3.2"/>
+        <circle cx="15" cy="-6" r="15" fill="none" stroke="#d6dbe1" stroke-width="1.4"/>
+      </g>
+      <g font-size="11" fill="#4a5566">
+        <text x="160" y="22">anneau Ø 25–38 mm</text>
+        <line x1="157" y1="19" x2="140" y2="26" stroke="#4a5566"/>
+        <text x="20" y="215">Les cartes pivotent autour du trou : on feuillette la série sans rien démonter.</text>
+      </g>
+    </svg>
+    <figcaption>Un seul anneau traverse toutes les cartes au même point : les repères sont identiques sur toutes les cartes et toutes les séries.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Anneau brisé / anneau de reliure à ouverture</strong> : Ø 25 mm ≈ 30 cartes en 250 g/m², Ø 38 mm ≈ 50–60 cartes. Pour des cartes plastifiées, compter environ moitié moins.</li>
+    <li>Alternatives : mousqueton, anneau porte-clés, attache parisienne, cordelette.</li>
+    <li>Option « <strong>Les deux côtés</strong> » : deux repères symétriques pour relier avec deux anneaux (classeur, cartes plus stables au mur).</li>
+    <li>Rangez une série par anneau, ou toute une matière sur un grand anneau : la carte couverture sert de séparateur.</li>
+  </ul>
+
+  <h2><span class="n">6</span> Check-list</h2>
+  <div class="card">
+    <ol>
+      <li>Séries choisies dans la plateforme, options vérifiées (repère, Ø, anglais).</li>
+      <li>Impression A4 paysage · 100 % · sans marges · arrière-plans activés.</li>
+      <li>Contrôle d'une carte : 70 × 98 mm.</li>
+      <li>Découpe ✂ 1 puis ✂ 2.</li>
+      <li>(Option) plastification puis recoupe.</li>
+      <li>Perçage sur le repère, assemblage sur anneau.</li>
+    </ol>
+  </div>
+</main>
+<footer>Plaquettes pédagogiques · Icônes OpenMoji — licence CC BY-SA 4.0 · <a href="https://openmoji.org">openmoji.org</a></footer>
+</body>
+</html>

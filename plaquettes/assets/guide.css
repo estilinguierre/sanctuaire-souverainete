@@ -1,0 +1,53 @@
+/* Guides — mise en page commune (écran + impression A4 portrait) */
+:root {
+  --ink: #1d2430; --ink-2: #4a5566; --ink-3: #7b8696; --line: #dfe3ea;
+  --bg: #f3f5f8; --surface: #fff; --accent: #1f4e79; --warn: #b45309; --ok: #2e7d32; --red: #c62828;
+  --font: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.55; }
+.g-top { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+.g-top a { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px; }
+.g-top nav { display: flex; gap: 14px; flex-wrap: wrap; }
+main { max-width: 900px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin-bottom: 6px; }
+.lead { color: var(--ink-2); font-size: 17px; margin-bottom: 18px; }
+h2 { font-size: 22px; margin: 34px 0 10px; display: flex; align-items: center; gap: 10px; }
+h2 .n { background: var(--accent); color: #fff; border-radius: 7px; min-width: 30px; height: 30px; display: grid; place-items: center; font-size: 16px; }
+h3 { font-size: 17px; margin: 18px 0 6px; }
+p, li { font-size: 15.5px; }
+p + p { margin-top: 8px; }
+ul, ol { padding-left: 22px; display: grid; gap: 4px; margin: 6px 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 12px 0; }
+.langs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 16px 0 6px; }
+.langs .card { margin: 0; font-size: 14px; }
+.langs b { display: inline-block; background: var(--accent); color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 6px; margin-bottom: 4px; letter-spacing: .05em; }
+.note { border-left: 4px solid var(--accent); background: #eef3f9; border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 15px; }
+.note.warn { border-color: var(--warn); background: #fff6e8; }
+.note.ok { border-color: var(--ok); background: #edf7ee; }
+figure { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 13px; color: var(--ink-3); margin-top: 8px; text-align: center; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14.5px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #eef2f7; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.table-wrap { overflow-x: auto; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; background: #eef2f7; padding: 1px 5px; border-radius: 4px; }
+pre { background: #1d2430; color: #e7ecf3; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; margin: 10px 0; }
+pre code { background: none; padding: 0; color: inherit; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 40px; margin: 8px 0; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.grid2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.act { display: flex; gap: 12px; align-items: flex-start; }
+.act img { width: 44px; height: 44px; flex: none; }
+.act h3 { margin-top: 0; }
+svg text { font-family: var(--font); }
+footer { text-align: center; color: var(--ink-3); font-size: 12px; padding: 20px; }
+@page { size: A4 portrait; margin: 14mm; }
+@media print {
+  body { background: #fff; }
+  .g-top { display: none; }
+  main { padding: 0; max-width: none; }
+  figure, .card, table, pre { break-inside: avoid; }
+}

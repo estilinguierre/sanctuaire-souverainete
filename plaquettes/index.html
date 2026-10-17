@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plaquettes pédagogiques</title>
+  <meta name="description" content="Générateur de cartes pédagogiques trilingues FR · PT-BR · EN à imprimer en A4 paysage.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/plaquettes.css">
+</head>
+<body>
+  <!-- ═══════════ EN-TÊTE ═══════════ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-row">
+      <a class="brand" href="./" aria-label="Plaquettes">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect x="3" y="6" width="12" height="20" rx="2"/><rect x="17" y="6" width="12" height="20" rx="2"/><circle cx="7.5" cy="9.5" r="1.6"/><circle cx="21.5" cy="9.5" r="1.6"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong data-i18n="brand">Plaquettes pédagogiques</strong>
+          <small>FR · PT-BR · EN</small>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Langue / Idioma / Language">
+          <button data-lang="fr" title="Français">FR</button>
+          <button data-lang="pt" title="Português (Brasil)">PT</button>
+          <button data-lang="en" title="English">EN</button>
+        </div>
+        <a class="btn ghost" href="guide-impression.html" data-i18n="guidePrint">Guide d'impression</a>
+        <a class="btn ghost" href="guide-contenu.html" data-i18n="guideContent">Guide pédagogique</a>
+        <button class="btn primary" id="btn-print"><span aria-hidden="true">🖨️</span> <span data-i18n="print">Imprimer</span></button>
+      </div>
+    </div>
+
+    <nav class="topbar-row nav-row" aria-label="Séries">
+      <div class="menu-wrap">
+        <button class="btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mega">
+          <span aria-hidden="true">📚</span> <span data-i18n="allSubjects">Toutes les matières</span> <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="mega" id="mega" hidden></div>
+      </div>
+      <span class="nav-label" data-i18n="animalSeries">Séries animales</span>
+      <div class="chips" id="animal-chips"></div>
+    </nav>
+  </header>
+
+  <!-- ═══════════ CORPS ═══════════ -->
+  <div class="layout">
+    <aside class="panel" id="panel">
+      <section>
+        <h2><span data-i18n="selection">Sélection</span> <small id="sel-count"></small></h2>
+        <ul class="sel-list" id="sel-list"></ul>
+        <button class="btn small ghost" id="btn-clear" data-i18n="clear">Tout retirer</button>
+      </section>
+
+      <section>
+        <h2 data-i18n="options">Options d'impression</h2>
+        <label class="field"><span data-i18n="optHole">Repère de perçage</span>
+          <select id="opt-hole">
+            <option value="left" data-i18n="holeLeft">En haut à gauche</option>
+            <option value="right" data-i18n="holeRight">En haut à droite</option>
+            <option value="both" data-i18n="holeBoth">Les deux côtés</option>
+            <option value="none" data-i18n="holeNone">Aucun</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="optHoleD">Diamètre du repère</span>
+          <select id="opt-holed">
+            <option value="4">Ø 4 mm</option>
+            <option value="5">Ø 5 mm</option>
+            <option value="6">Ø 6 mm</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="opt-cover"> <span data-i18n="optCover">Carte couverture avant chaque série</span></label>
+        <label class="check"><input type="checkbox" id="opt-en"> <span data-i18n="optEn">Afficher l'anglais (3ᵉ ligne)</span></label>
+        <label class="check"><input type="checkbox" id="opt-cut"> <span data-i18n="optCut">Pointillés de découpe</span></label>
+        <label class="check"><input type="checkbox" id="opt-newsheet"> <span data-i18n="optNewSheet">Nouvelle feuille pour chaque série</span></label>
+        <label class="check"><input type="checkbox" id="opt-blank"> <span data-i18n="optBlank">Compléter avec des cartes vierges</span></label>
+        <label class="check"><input type="checkbox" id="opt-double"> <span data-i18n="optDouble">Cartes en double (jeu de memory)</span></label>
+      </section>
+
+      <section class="spec">
+        <h2 data-i18n="spec">Format</h2>
+        <svg class="spec-svg" viewBox="0 0 297 210" role="img" aria-label="A4">
+          <rect x="0.5" y="0.5" width="296" height="209" class="s-page"/>
+          <g class="s-cards"></g>
+        </svg>
+        <p class="hint" data-i18n="specText">A4 paysage · 8 cartes 70 × 98 mm · 4 bandes de 2 cartes · repère à 8 mm du haut et 15 mm du bord.</p>
+      </section>
+    </aside>
+
+    <main class="preview" id="preview" aria-live="polite">
+      <div class="preview-head">
+        <p id="summary"></p>
+      </div>
+      <div id="sheets"></div>
+    </main>
+  </div>
+
+  <footer class="site-foot">
+    <span data-i18n="credits">Icônes : OpenMoji (CC BY-SA 4.0) — openmoji.org</span>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/icons-map.js"></script>
+  <script src="assets/plaquettes.js"></script>
+</body>
+</html>

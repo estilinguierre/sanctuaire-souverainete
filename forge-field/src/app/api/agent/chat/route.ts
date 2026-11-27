@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { v4 as uuidv4 } from "uuid";
+import { authenticate } from "@/lib/auth";
 import { runAgentLoop } from "@/lib/agent/orchestrator";
 import { transcribeAudioWithWhisper } from "@/lib/utils/whisper";
 import type { AgentChatResponse } from "@/types/agent";
@@ -13,9 +14,7 @@ const ChatRequestSchema = z.object({
     .min(1, "Le message ne peut pas être vide")
     .max(5_000)
     .optional(),
-  session_key: z.string().min(1).max(128).optional(),
-  tenant_id: z.string().uuid("tenant_id invalide"),
-  user_id: z.string().uuid("user_id invalide"),
+  session_key: z.string().regex(/^[\w-]{1,128}$/, "session_key invalide").optional(),
 });
 
 // ─── POST /api/agent/chat ─────────────────────────────────────────────────────
@@ -24,6 +23,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const startTime = Date.now();
 
   try {
+    // Identité et tenant viennent du JWT — jamais du corps de la requête.
+    const auth = await authenticate(req);
+    if (!auth) {
+      return NextResponse.json(
+        { success: false, error: "Non authentifié." },
+        { status: 401 }
+      );
+    }
+
     const contentType = req.headers.get("content-type") ?? "";
     let rawBody: Record<string, unknown>;
     let audioBuffer: Buffer | undefined;
@@ -40,10 +48,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
 
       rawBody = {
-        user_message: formData.get("user_message") as string | undefined,
-        session_key: formData.get("session_key") as string | undefined,
-        tenant_id: formData.get("tenant_id"),
-        user_id: formData.get("user_id"),
+        user_message: formData.get("user_message") ?? undefined,
+        session_key: formData.get("session_key") ?? undefined,
       };
     } else {
       rawBody = (await req.json()) as Record<string, unknown>;
@@ -62,7 +68,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const { tenant_id, user_id } = parsed.data;
+    const { tenantId: tenant_id, userId: user_id } = auth;
     let { user_message, session_key } = parsed.data;
 
     // Auto-generate session_key if not provided

@@ -4,7 +4,6 @@
 // (https://github.com/fedirz/faster-whisper-server) for full sovereignty.
 
 import OpenAI from "openai";
-import { Readable } from "stream";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -16,7 +15,7 @@ export async function transcribeAudioWithWhisper(
   mimeType: string = "audio/webm"
 ): Promise<string> {
   // OpenAI SDK requires a File-like object with a name property
-  const file = new File([audioBuffer], "audio.webm", { type: mimeType });
+  const file = new File([new Uint8Array(audioBuffer)], "audio.webm", { type: mimeType });
 
   const transcription = await openai.audio.transcriptions.create({
     file,

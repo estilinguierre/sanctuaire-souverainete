@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type Anthropic from "@anthropic-ai/sdk";
+import type { LlmTool } from "@/lib/llm/provider";
 
 // ─── Zod validation schemas ───────────────────────────────────────────────────
 // Used server-side to validate LLM tool call inputs before DB execution.
@@ -73,15 +73,15 @@ export const SearchCatalogSchema = z.object({
 });
 
 // ─── Anthropic tool definitions ───────────────────────────────────────────────
-// These are sent to the Claude API so the LLM knows what functions are available.
+// Envoyées au LLM (tout provider) pour qu'il connaisse what functions are available.
 
-export const AGENT_TOOLS: Anthropic.Tool[] = [
+export const AGENT_TOOLS: LlmTool[] = [
   {
     name: "searchCatalog",
     description:
       "Recherche un matériau dans le catalogue par nom, alias ou code (ex: 'vanne DN50', 'IPN 120', 'boulon de 12'). " +
       "Appelle TOUJOURS cet outil avant updateStock si tu n'as pas de material_id.",
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         query: {
@@ -103,7 +103,7 @@ export const AGENT_TOOLS: Anthropic.Tool[] = [
       "Met à jour les quantités en stock. Utilise action='OUT' quand les matériaux partent en chantier, " +
       "action='IN' quand ils rentrent au dépôt. " +
       "Nécessite des material_id valides — utilise searchCatalog d'abord si besoin.",
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         action: {
@@ -146,7 +146,7 @@ export const AGENT_TOOLS: Anthropic.Tool[] = [
     description:
       "Enregistre une dépense terrain : plein d'essence, achat quincaillerie, repas, péage. " +
       "Le montant est TTC. La date est optionnelle (défaut: aujourd'hui).",
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         amount: {
@@ -183,7 +183,7 @@ export const AGENT_TOOLS: Anthropic.Tool[] = [
     description:
       "Génère un devis à partir d'une dictée vocale ou d'une description textuelle. " +
       "Extrait les postes, quantités et matériaux, calcule les totaux avec marge.",
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         raw_transcription: {
@@ -212,7 +212,7 @@ export const AGENT_TOOLS: Anthropic.Tool[] = [
     description:
       "Génère une étude de cas SEO local à partir des données d'un chantier clôturé. " +
       "À déclencher automatiquement quand un chantier passe au statut 'cloture'.",
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         chantier_id: {

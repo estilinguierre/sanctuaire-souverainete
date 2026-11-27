@@ -126,7 +126,14 @@ export interface SessionState {
   context: SessionContext;
 }
 
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
 export interface SessionContext {
+  /** Derniers échanges texte (user/assistant) — permet de répondre « 1 » à « Sur quel chantier ? ». */
+  history?: ChatTurn[];
   pendingDisambiguation?: DisambiguationRequest;
   recentEntities?: {
     chantier_id?: UUID;
@@ -145,9 +152,8 @@ export interface DisambiguationRequest {
 export interface AgentChatRequest {
   user_message: string;
   session_key: string;
-  tenant_id: UUID;
+  tenant_id: UUID; // issu du JWT, jamais du corps de requête
   user_id: UUID;
-  audio_file?: Buffer; // base64 decoded audio for Whisper
 }
 
 export interface ExecutedAction {

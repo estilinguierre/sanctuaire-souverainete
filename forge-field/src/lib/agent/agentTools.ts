@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { getLlm } from "@/lib/llm/provider";
 import { supabaseAdmin } from "@/lib/db/supabaseClient";
 import {
   UpdateStockSchema,
@@ -17,8 +17,15 @@ import type {
   UUID,
 } from "@/types/agent";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const LLM_MODEL = process.env.LLM_MODEL ?? "claude-haiku-4-5-20251001";
+/** Échappe le texte venant du LLM avant insertion dans le HTML du devis (anti-XSS). */
+function esc(v: unknown): string {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // ─── searchCatalog ─────────────────────────────────────────────────────────────
 
@@ -30,7 +37,10 @@ export async function searchCatalog(
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message };
   }
-  const { query, limit } = parsed.data;
+  const { limit } = parsed.data;
+  // Neutralise la syntaxe des filtres PostgREST (, ( ) % * " \\ { }) pour empêcher l'injection de filtre.
+  const query = parsed.data.query.replace(/[%,()*"\\{}]/g, " ").replace(/\s+/g, " ").trim();
+  if (query.length < 2) return { success: false, error: "Requête trop courte." };
 
   // Full-text + trigram search on nom and nom_aliases
   const { data, error } = await supabaseAdmin
@@ -65,80 +75,55 @@ export async function updateStock(
   }
   const { action, items, chantier_id, notes } = parsed.data;
 
-  // Verify chantier belongs to tenant
-  const { data: chantier, error: chanErr } = await supabaseAdmin
-    .from("chantiers")
-    .select("id")
-    .eq("id", chantier_id)
-    .eq("tenant_id", tenantId)
-    .single();
+  // Tout le lot est appliqué dans une seule transaction Postgres (verrou de ligne, vérif tenant,
+  // refus si stock insuffisant) — voir migrations/003_atomic_stock.sql.
+  const { data, error } = await supabaseAdmin.rpc("apply_stock_movement", {
+    p_tenant: tenantId,
+    p_chantier: chantier_id,
+    p_user: userId,
+    p_action: action,
+    p_items: items,
+    p_notes: notes ?? null,
+  });
 
-  if (chanErr || !chantier) {
-    return { success: false, error: "Chantier introuvable ou accès refusé." };
-  }
-
-  const updatedItems: UpdateStockResult["updated_items"] = [];
-
-  for (const item of items) {
-    // Lock row and get current stock
-    const { data: material, error: matErr } = await supabaseAdmin
-      .from("catalog")
-      .select("id, nom, quantite_depot, seuil_alerte")
-      .eq("id", item.material_id)
-      .eq("tenant_id", tenantId)
-      .single();
-
-    if (matErr || !material) {
+  if (error) {
+    const m = error.message;
+    if (m.includes("CHANTIER_NOT_FOUND")) {
+      return { success: false, error: "Chantier introuvable ou accès refusé." };
+    }
+    if (m.includes("MATERIAL_NOT_FOUND")) {
+      return { success: false, error: "Matériau introuvable dans le catalogue." };
+    }
+    const ins = m.match(/INSUFFICIENT_STOCK:([^:]+):(\d+):(\d+)/);
+    if (ins) {
       return {
         success: false,
-        error: `Matériau ${item.material_id} introuvable dans le catalogue.`,
+        error: `Stock insuffisant pour "${ins[1]}" : ${ins[2]} en dépôt, ${ins[3]} demandés. Aucun mouvement enregistré.`,
       };
     }
-
-    const quantite_avant = material.quantite_depot as number;
-    const quantite_apres =
-      action === "IN"
-        ? quantite_avant + item.qty
-        : Math.max(0, quantite_avant - item.qty);
-
-    // Update stock quantity
-    const { error: updErr } = await supabaseAdmin
-      .from("catalog")
-      .update({ quantite_depot: quantite_apres })
-      .eq("id", item.material_id);
-
-    if (updErr) return { success: false, error: updErr.message };
-
-    // Record movement
-    await supabaseAdmin.from("stock_movements").insert({
-      tenant_id: tenantId,
-      catalog_id: item.material_id,
-      chantier_id,
-      user_id: userId,
-      action,
-      quantite: item.qty,
-      quantite_avant,
-      quantite_apres,
-      notes: notes ?? null,
-      source: "voice",
-    });
-
-    const seuil_alerte = material.seuil_alerte as number;
-    updatedItems.push({
-      material_id: item.material_id,
-      nom: material.nom as string,
-      action,
-      qty: item.qty,
-      stock_apres: quantite_apres,
-      alerte_stock: quantite_apres <= seuil_alerte,
-    });
+    return { success: false, error: "Erreur base de données sur le mouvement de stock." };
   }
+
+  const rows = (data ?? []) as Array<{
+    material_id: UUID;
+    nom: string;
+    qty: number;
+    stock_apres: number;
+    alerte_stock: boolean;
+  }>;
 
   return {
     success: true,
     data: {
-      movements_created: items.length,
-      updated_items: updatedItems,
+      movements_created: rows.length,
+      updated_items: rows.map((r) => ({
+        material_id: r.material_id,
+        nom: r.nom,
+        action,
+        qty: r.qty,
+        stock_apres: r.stock_apres,
+        alerte_stock: r.alerte_stock,
+      })),
     },
   };
 }
@@ -169,7 +154,7 @@ export async function createExpense(
   }
 
   // Compute HT from TTC (assuming TVA 20% for carburant/repas/autre)
-  const taux_tva = category === "peage" ? 20 : 20;
+  const taux_tva = 20; // TVA par défaut ; le taux réel sera lu par l'OCR du ticket (phase 2)
   const montant_ht = Math.round((amount / (1 + taux_tva / 100)) * 100) / 100;
 
   const { data: expense, error } = await supabaseAdmin
@@ -250,14 +235,7 @@ ${chantier_context ? `Contexte : ${chantier_context}` : ""}
 ${client_nom ? `Client : ${client_nom}` : ""}
 `.trim();
 
-  const llmResponse = await anthropic.messages.create({
-    model: LLM_MODEL,
-    max_tokens: 2048,
-    messages: [{ role: "user", content: extractionPrompt }],
-  });
-
-  const rawJson =
-    llmResponse.content[0]?.type === "text" ? llmResponse.content[0].text : "";
+  const rawJson = await getLlm().complete(extractionPrompt, 2048);
 
   let parsedQuote: {
     titre: string;
@@ -390,10 +368,13 @@ export async function generateLocalSEOPost(
     .eq("action", "OUT");
 
   const materialsUsed = (movements ?? [])
-    .map(
-      (m) =>
-        `${m.quantite} ${(m.catalog as { unite: string } | null)?.unite ?? ""} de ${(m.catalog as { nom: string } | null)?.nom ?? "matériau"}`
-    )
+    .map((m) => {
+          const cat = (Array.isArray(m.catalog) ? m.catalog[0] : m.catalog) as
+            | { nom?: string; unite?: string }
+            | null
+            | undefined;
+          return `${m.quantite} ${cat?.unite ?? ""} de ${cat?.nom ?? "matériau"}`;
+        })
     .join(", ");
 
   const seoPrompt = `
@@ -419,14 +400,7 @@ Structure attendue :
 Ton : professionnel, concret, pas de superlatifs vides.
 `.trim();
 
-  const llmResponse = await anthropic.messages.create({
-    model: LLM_MODEL,
-    max_tokens: 2000,
-    messages: [{ role: "user", content: seoPrompt }],
-  });
-
-  const markdown =
-    llmResponse.content[0]?.type === "text" ? llmResponse.content[0].text : "";
+  const markdown = await getLlm().complete(seoPrompt, 2000);
 
   // Extract keywords from the dedicated line
   const keywordsMatch = markdown.match(/KEYWORDS:\s*(.+)/i);
@@ -494,8 +468,8 @@ function buildQuoteHTML(params: {
     .map(
       (l) => `
     <tr>
-      <td>${l.designation}${l.description ? `<br><small>${l.description}</small>` : ""}</td>
-      <td>${l.quantite} ${l.unite}</td>
+      <td>${esc(l.designation)}${l.description ? `<br><small>${esc(l.description)}</small>` : ""}</td>
+      <td>${esc(l.quantite)} ${esc(l.unite)}</td>
       <td>${l.prix_unitaire_ht.toFixed(2)} €</td>
       <td><strong>${l.total_ht.toFixed(2)} €</strong></td>
     </tr>`
@@ -519,9 +493,9 @@ function buildQuoteHTML(params: {
 </style>
 </head>
 <body>
-<h1>DEVIS ${numero}</h1>
-<p><strong>Objet :</strong> ${titre}</p>
-<p><strong>Client :</strong> ${client_nom}</p>
+<h1>DEVIS ${esc(numero)}</h1>
+<p><strong>Objet :</strong> ${esc(titre)}</p>
+<p><strong>Client :</strong> ${esc(client_nom)}</p>
 <p><strong>Date :</strong> ${new Date().toLocaleDateString("fr-FR")}</p>
 
 <table>

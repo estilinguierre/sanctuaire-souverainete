@@ -61,6 +61,7 @@ export async function updateSessionState(
   sessionKey: string,
   patch: Partial<Pick<SessionState, "last_chantier_id" | "context">>
 ): Promise<void> {
+  let mergedContext: SessionContext | undefined;
   const cached = memoryCache.get(sessionKey);
   if (cached) {
     const merged: SessionState = {
@@ -68,6 +69,7 @@ export async function updateSessionState(
       ...patch,
       context: { ...cached.state.context, ...(patch.context ?? {}) },
     };
+    mergedContext = merged.context;
     memoryCache.set(sessionKey, { state: merged, cachedAt: Date.now() });
   }
 
@@ -76,8 +78,8 @@ export async function updateSessionState(
     update["last_chantier_id"] = patch.last_chantier_id;
   }
   if (patch.context !== undefined) {
-    // Merge JSONB in Postgres with coalesce
-    update["context"] = patch.context;
+    // Écrit le contexte fusionné (et non le patch seul) pour ne pas écraser les autres clés.
+    update["context"] = mergedContext ?? patch.context;
   }
 
   await supabaseAdmin

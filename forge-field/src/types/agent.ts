@@ -97,6 +97,8 @@ export interface DraftVoiceQuoteResult {
   total_ht: number;
   total_ttc: number;
   lines_count: number;
+  /** Postes dont le prix est une estimation du LLM (ni catalogue, ni taux horaire) → à vérifier. */
+  estimated_lines_count: number;
 }
 
 export interface GenerateSEOPostResult {
@@ -106,6 +108,8 @@ export interface GenerateSEOPostResult {
   mots_cles: string[];
 }
 
+export type CatalogMatch = "exact" | "close" | "partial";
+
 export interface CatalogItem {
   id: UUID;
   code_interne: string | null;
@@ -114,6 +118,8 @@ export interface CatalogItem {
   quantite_depot: number;
   famille: string | null;
   prix_achat_ht: number | null;
+  /** Qualité de la correspondance avec la requête (renseigné par searchCatalog). */
+  match?: CatalogMatch;
 }
 
 // ─── Agent session state ──────────────────────────────────────────────────────

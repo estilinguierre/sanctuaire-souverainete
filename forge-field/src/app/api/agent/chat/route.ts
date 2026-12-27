@@ -6,13 +6,16 @@ import { runAgentLoop } from "@/lib/agent/orchestrator";
 import { transcribeAudioWithWhisper } from "@/lib/utils/whisper";
 import type { AgentChatResponse } from "@/types/agent";
 
+const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // 10 Mo (Whisper accepte 25 Mo ; on reste prudent sur mobile)
+const MAX_MESSAGE_CHARS = 10_000; // aligné sur draftVoiceQuote.raw_transcription
+
 // ─── Request schema ───────────────────────────────────────────────────────────
 
 const ChatRequestSchema = z.object({
   user_message: z
     .string()
     .min(1, "Le message ne peut pas être vide")
-    .max(5_000)
+    .max(MAX_MESSAGE_CHARS)
     .optional(),
   session_key: z.string().regex(/^[\w-]{1,128}$/, "session_key invalide").optional(),
 });
@@ -43,6 +46,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const audioFile = formData.get("audio_file");
 
       if (audioFile instanceof File) {
+        if (audioFile.size === 0) {
+          return NextResponse.json({ success: false, error: "Fichier audio vide." }, { status: 400 });
+        }
+        if (audioFile.size > MAX_AUDIO_BYTES) {
+          return NextResponse.json(
+            { success: false, error: "Audio trop volumineux (10 Mo max)." },
+            { status: 413 }
+          );
+        }
         audioBuffer = Buffer.from(await audioFile.arrayBuffer());
         audioMimeType = audioFile.type || "audio/webm";
       }
@@ -52,7 +64,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         session_key: formData.get("session_key") ?? undefined,
       };
     } else {
-      rawBody = (await req.json()) as Record<string, unknown>;
+      try {
+        rawBody = (await req.json()) as Record<string, unknown>;
+      } catch {
+        return NextResponse.json({ success: false, error: "Corps JSON invalide." }, { status: 400 });
+      }
     }
 
     // ── Validate ──────────────────────────────────────────────────────────────
@@ -84,14 +100,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         // Audio transcription overrides or supplements text message
         user_message = transcribed;
       } catch (whisperErr) {
+        // Détail uniquement dans les logs serveur : il peut contenir des infos d'API.
+        console.error("[/api/agent/chat] Whisper error:", whisperErr);
         return NextResponse.json(
-          {
-            success: false,
-            error: "Erreur de transcription audio. Réessaie ou tape ton message.",
-            whisper_error:
-              whisperErr instanceof Error ? whisperErr.message : "Unknown",
-          },
+          { success: false, error: "Erreur de transcription audio. Réessaie ou tape ton message." },
           { status: 422 }
+        );
+      }
+      if (user_message.length > MAX_MESSAGE_CHARS) {
+        return NextResponse.json(
+          { success: false, error: "Dictée trop longue. Découpe-la en plusieurs messages." },
+          { status: 413 }
         );
       }
     }

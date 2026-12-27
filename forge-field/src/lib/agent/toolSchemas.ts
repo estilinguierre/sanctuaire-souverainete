@@ -59,6 +59,24 @@ export const DraftVoiceQuoteSchema = z.object({
     .default(20),
 });
 
+/** Validation de la sortie JSON du LLM lors de l'extraction d'un devis (donnée non fiable). */
+export const ExtractedQuoteSchema = z.object({
+  titre: z.string().min(1).max(255),
+  client_nom: z.string().max(255).nullable().optional(),
+  lignes: z
+    .array(
+      z.object({
+        designation: z.string().min(1).max(255),
+        description: z.string().max(1000).nullable().optional(),
+        quantite: z.number().positive().max(1_000_000),
+        unite: z.string().min(1).max(20),
+        prix_unitaire_ht: z.number().min(0).max(1_000_000),
+      })
+    )
+    .min(1, "Aucun poste extrait")
+    .max(50),
+});
+
 export const GenerateLocalSEOPostSchema = z.object({
   chantier_id: z.string().uuid("chantier_id doit être un UUID valide"),
 });

@@ -57,7 +57,7 @@ class AnthropicProvider implements LlmProvider {
         description: t.description,
         input_schema: t.parameters as Anthropic.Tool.InputSchema,
       })),
-      messages: this.toAnthropicMessages(messages),
+      messages: toAnthropicMessages(messages),
     });
 
     const text = res.content
@@ -80,36 +80,6 @@ class AnthropicProvider implements LlmProvider {
     const first = res.content[0];
     return first?.type === "text" ? first.text : "";
   }
-
-  // Anthropic exige que tous les tool_result d'un tour soient dans UN seul message user.
-  private toAnthropicMessages(messages: LlmMessage[]): Anthropic.MessageParam[] {
-    const out: Anthropic.MessageParam[] = [];
-    for (const m of messages) {
-      if (m.role === "user") {
-        out.push({ role: "user", content: m.content });
-      } else if (m.role === "assistant") {
-        const blocks: Anthropic.ContentBlockParam[] = [];
-        if (m.content) blocks.push({ type: "text", text: m.content });
-        for (const c of m.toolCalls ?? []) {
-          blocks.push({ type: "tool_use", id: c.id, name: c.name, input: c.input });
-        }
-        out.push({ role: "assistant", content: blocks });
-      } else {
-        const block: Anthropic.ToolResultBlockParam = {
-          type: "tool_result",
-          tool_use_id: m.toolCallId,
-          content: m.content,
-        };
-        const last = out[out.length - 1];
-        if (last && last.role === "user" && Array.isArray(last.content)) {
-          (last.content as Anthropic.ToolResultBlockParam[]).push(block);
-        } else {
-          out.push({ role: "user", content: [block] });
-        }
-      }
-    }
-    return out;
-  }
 }
 
 // ─── OpenAI-compatible (Hermes via Ollama / vLLM) ─────────────────────────────
@@ -130,7 +100,7 @@ class OpenAICompatProvider implements LlmProvider {
         type: "function" as const,
         function: { name: t.name, description: t.description, parameters: t.parameters },
       })),
-      messages: [{ role: "system", content: system }, ...this.toOpenAIMessages(messages)],
+      messages: [{ role: "system", content: system }, ...toOpenAIMessages(messages)],
     });
 
     const msg = res.choices[0]?.message;
@@ -159,26 +129,58 @@ class OpenAICompatProvider implements LlmProvider {
     });
     return res.choices[0]?.message?.content ?? "";
   }
+}
 
-  private toOpenAIMessages(messages: LlmMessage[]): OpenAI.Chat.ChatCompletionMessageParam[] {
-    return messages.map((m): OpenAI.Chat.ChatCompletionMessageParam => {
-      if (m.role === "user") return { role: "user", content: m.content };
-      if (m.role === "tool") return { role: "tool", tool_call_id: m.toolCallId, content: m.content };
-      return {
-        role: "assistant",
-        content: m.content || null,
-        ...(m.toolCalls?.length
-          ? {
-              tool_calls: m.toolCalls.map((c) => ({
-                id: c.id,
-                type: "function" as const,
-                function: { name: c.name, arguments: JSON.stringify(c.input) },
-              })),
-            }
-          : {}),
+// ─── Conversions de messages (pures, testées) ────────────────────────────────
+
+// Anthropic exige que tous les tool_result d'un tour soient dans UN seul message user.
+export function toAnthropicMessages(messages: LlmMessage[]): Anthropic.MessageParam[] {
+  const out: Anthropic.MessageParam[] = [];
+  for (const m of messages) {
+    if (m.role === "user") {
+      out.push({ role: "user", content: m.content });
+    } else if (m.role === "assistant") {
+      const blocks: Anthropic.ContentBlockParam[] = [];
+      if (m.content) blocks.push({ type: "text", text: m.content });
+      for (const c of m.toolCalls ?? []) {
+        blocks.push({ type: "tool_use", id: c.id, name: c.name, input: c.input });
+      }
+      out.push({ role: "assistant", content: blocks });
+    } else {
+      const block: Anthropic.ToolResultBlockParam = {
+        type: "tool_result",
+        tool_use_id: m.toolCallId,
+        content: m.content,
       };
-    });
+      const last = out[out.length - 1];
+      if (last && last.role === "user" && Array.isArray(last.content)) {
+        (last.content as Anthropic.ToolResultBlockParam[]).push(block);
+      } else {
+        out.push({ role: "user", content: [block] });
+      }
+    }
   }
+  return out;
+}
+
+export function toOpenAIMessages(messages: LlmMessage[]): OpenAI.Chat.ChatCompletionMessageParam[] {
+  return messages.map((m): OpenAI.Chat.ChatCompletionMessageParam => {
+    if (m.role === "user") return { role: "user", content: m.content };
+    if (m.role === "tool") return { role: "tool", tool_call_id: m.toolCallId, content: m.content };
+    return {
+      role: "assistant",
+      content: m.content || null,
+      ...(m.toolCalls?.length
+        ? {
+            tool_calls: m.toolCalls.map((c) => ({
+              id: c.id,
+              type: "function" as const,
+              function: { name: c.name, arguments: JSON.stringify(c.input) },
+            })),
+          }
+        : {}),
+    };
+  });
 }
 
 // ─── Factory ──────────────────────────────────────────────────────────────────

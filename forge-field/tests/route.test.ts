@@ -2,16 +2,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/lib/auth", () => ({ authenticate: vi.fn() }));
+vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: vi.fn() }));
 vi.mock("@/lib/agent/orchestrator", () => ({ runAgentLoop: vi.fn() }));
 vi.mock("@/lib/utils/whisper", () => ({ transcribeAudioWithWhisper: vi.fn() }));
 
 import { authenticate } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { runAgentLoop } from "@/lib/agent/orchestrator";
 import { transcribeAudioWithWhisper } from "@/lib/utils/whisper";
 import { GET, POST } from "@/app/api/agent/chat/route";
 
 const AUTH = { role: "employe" as const, tenantId: "11111111-1111-4111-8111-111111111111", userId: "22222222-2222-4222-8222-222222222222" };
 const mAuth = vi.mocked(authenticate);
+const mLimit = vi.mocked(checkRateLimit);
 const mRun = vi.mocked(runAgentLoop);
 const mWhisper = vi.mocked(transcribeAudioWithWhisper);
 
@@ -32,6 +35,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
   mAuth.mockResolvedValue(AUTH);
+  mLimit.mockResolvedValue({ allowed: true });
   mRun.mockResolvedValue({ success: true, ai_response: "✓ fait", actions_executed: [], session_key: "s1" });
 });
 
@@ -145,5 +149,56 @@ describe("POST /api/agent/chat — audio", () => {
 describe("GET /api/agent/chat", () => {
   it("health check", async () => {
     expect((await GET()).status).toBe(200);
+  });
+});
+
+describe("POST /api/agent/chat — limitation de débit", () => {
+  it("applique les règles de chat de l'utilisateur authentifié (clés liées à son identité)", async () => {
+    await POST(jsonReq({ user_message: "salut" }));
+    expect(mLimit).toHaveBeenCalledTimes(1);
+    expect(mLimit.mock.calls[0]![0].map((r) => r.key)).toEqual([
+      `chat:min:user:${AUTH.userId}`, `chat:day:user:${AUTH.userId}`, `chat:day:tenant:${AUTH.tenantId}`,
+    ]);
+  });
+
+  it("429 + Retry-After : ni lecture du corps, ni Whisper, ni LLM", async () => {
+    mLimit.mockResolvedValue({ allowed: false, reason: "limited", retryAfter: 23, label: "chat/min" });
+    const res = await POST(jsonReq({ user_message: "salut" }));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("23");
+    expect(mRun).not.toHaveBeenCalled();
+    expect(mWhisper).not.toHaveBeenCalled();
+  });
+
+  it("503 si le limiteur est indisponible (fail-closed) : le LLM n'est pas appelé", async () => {
+    mLimit.mockResolvedValue({ allowed: false, reason: "unavailable" });
+    expect((await POST(jsonReq({ user_message: "salut" }))).status).toBe(503);
+    expect(mRun).not.toHaveBeenCalled();
+  });
+
+  it("l'authentification passe avant la limitation (un anonyme ne consomme aucun quota)", async () => {
+    mAuth.mockResolvedValue(null);
+    expect((await POST(jsonReq({ user_message: "salut" }))).status).toBe(401);
+    expect(mLimit).not.toHaveBeenCalled();
+  });
+
+  it("une dictée passe aussi par le compteur audio, évalué avant Whisper", async () => {
+    mWhisper.mockResolvedValue("ok");
+    await POST(formReq({ audio_file: audio() }));
+    expect(mLimit).toHaveBeenCalledTimes(2);
+    expect(mLimit.mock.calls[1]![0].map((r) => r.label)).toEqual(["audio/min"]);
+  });
+
+  it("audio bloqué par le compteur audio : 429 sans appeler Whisper", async () => {
+    mLimit.mockResolvedValueOnce({ allowed: true }).mockResolvedValueOnce({ allowed: false, reason: "limited", retryAfter: 9, label: "audio/min" });
+    const res = await POST(formReq({ audio_file: audio() }));
+    expect(res.status).toBe(429);
+    expect(mWhisper).not.toHaveBeenCalled();
+    expect(mRun).not.toHaveBeenCalled();
+  });
+
+  it("un message texte ne consomme pas le compteur audio", async () => {
+    await POST(formReq({ user_message: "salut" }));
+    expect(mLimit).toHaveBeenCalledTimes(1);
   });
 });

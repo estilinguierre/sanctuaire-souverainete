@@ -7,9 +7,11 @@ vi.mock("@/lib/db/supabaseClient", async () => {
   return { supabaseAdmin: fakeDb.client };
 });
 vi.mock("@/lib/auth", () => ({ authenticate: vi.fn() }));
+vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: vi.fn() }));
 vi.mock("@/lib/agent/agentTools", () => ({ generateLocalSEOPost: vi.fn() }));
 
 import { authenticate } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { generateLocalSEOPost } from "@/lib/agent/agentTools";
 import { POST } from "@/app/api/chantiers/[id]/close/route";
 
@@ -17,6 +19,7 @@ const T = "11111111-1111-4111-8111-111111111111";
 const CH = "33333333-3333-4333-8333-333333333333";
 const mAuth = vi.mocked(authenticate);
 const mSeo = vi.mocked(generateLocalSEOPost);
+const mLimit = vi.mocked(checkRateLimit);
 const call = (id = CH) =>
   POST(new NextRequest(`http://x/api/chantiers/${id}/close`, { method: "POST" }), { params: { id } });
 const as = (role: "employe" | "chef_chantier" | "comptable" | "admin") =>
@@ -27,11 +30,21 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
   as("chef_chantier");
+  mLimit.mockResolvedValue({ allowed: true });
   fakeDb.on("chantiers.update", () => ({ data: { id: CH } }));
   mSeo.mockResolvedValue({ success: true, data: { post_id: "p1", titre: "Garde-corps à Lyon", mots_cles: ["lyon"], markdown_content: "# x" } });
 });
 
 describe("POST /api/chantiers/:id/close", () => {
+  it("429 si le quota est dépassé, sans toucher la base ni lancer le SEO", async () => {
+    mLimit.mockResolvedValue({ allowed: false, reason: "limited", retryAfter: 12, label: "close/min" });
+    const res = await call();
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("12");
+    expect(fakeDb.calls).toHaveLength(0);
+    expect(mSeo).not.toHaveBeenCalled();
+  });
+
   it("clôture (bornée au tenant, depuis actif/en_pause) puis déclenche automatiquement l'étude de cas SEO", async () => {
     const res = await call();
     expect(res.status).toBe(200);

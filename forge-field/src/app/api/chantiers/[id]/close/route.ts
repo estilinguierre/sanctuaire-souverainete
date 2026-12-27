@@ -6,6 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticate } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/db/supabaseClient";
+import { checkRateLimit } from "@/lib/rateLimit";
+import { apiRules, rateLimitResponse } from "@/lib/rateLimitRules";
 import { generateLocalSEOPost } from "@/lib/agent/agentTools";
 
 const IdSchema = z.string().uuid();
@@ -19,6 +21,8 @@ export async function POST(
     if (!auth) {
       return NextResponse.json({ success: false, error: "Non authentifié." }, { status: 401 });
     }
+    const limited = rateLimitResponse(await checkRateLimit(apiRules(auth, "close")));
+    if (limited) return limited;
     if (auth.role !== "chef_chantier" && auth.role !== "admin") {
       return NextResponse.json(
         { success: false, error: "Seul un chef de chantier ou un admin peut clôturer un chantier." },

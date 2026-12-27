@@ -14,7 +14,26 @@ POST /api/chantiers/:id/close   Authorization: Bearer <JWT>   (rôle chef_chanti
 → passe le chantier en « cloture » puis génère automatiquement l'étude de cas SEO local (Outil D)
   { "success": true, "status": "cloture", "seo_post": { "post_id", "titre", "mots_cles" } | null, "seo_error"? }
 ```
+```
+GET  /api/validation                    dépenses en attente + devis brouillons   (chef_chantier, comptable, admin)
+POST /api/expenses/:id/decision         { "decision": "valide" | "refuse" | "paye" }
+     en_attente → valide|refuse (validateurs) ; valide → paye (comptable, admin) ;
+     on ne valide pas sa propre dépense (sauf admin)
+```
+Toutes les routes sont protégées par la limitation de débit (429 + `Retry-After`).
+
 La clôture reste acquise même si la rédaction SEO échoue (le brouillon peut être regénéré).
+
+## Interface
+`/` : connexion Supabase, chat avec **push-to-talk** (maintenir le bouton micro, relâcher pour envoyer),
+puces des actions exécutées, aperçu du devis (iframe sandbox), onglet **Validation** pour les validateurs.
+Nécessite `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+## Limitation de débit
+Compteurs à fenêtre fixe **en base** (migration 005, RPC atomique `check_rate_limit`) : valable en serverless, sans Redis.
+Par défaut : 20 messages/min et 500/jour par utilisateur, 3000/jour par société, 6 dictées/min.
+Évaluée après l'authentification et **avant** tout travail coûteux (Whisper, LLM). **Fail-closed** : si le limiteur est
+en panne, 503 plutôt qu'un LLM sans garde-fou. Variables `RATE_LIMIT_*` dans `.env.example`.
 
 ## Démarrage
 
@@ -22,11 +41,11 @@ La clôture reste acquise même si la rédaction SEO échoue (le brouillon peut 
 npm install
 cp .env.example .env.local        # renseigner Supabase + provider LLM + Whisper
 npm run dev
-npm test                          # 150+ tests, sans réseau ni clé API
+npm test                          # 215+ tests, sans réseau ni clé API
 ```
 
 ### Base de données
-Appliquer dans l'ordre `supabase/migrations/001…004`, puis (démo) `supabase/seed.sql`
+Appliquer dans l'ordre `supabase/migrations/001…005`, puis (démo) `supabase/seed.sql`
 (`supabase db reset` fait les deux). La fonction `apply_stock_movement` n'est appelable que par le `service_role`.
 
 ### Créer un utilisateur (tenant + rôle)
@@ -61,5 +80,8 @@ Les appels d'outils sont lus au format natif OpenAI **et** au format texte Herme
 | `supabase/migrations` | Schéma, RLS, stock atomique, liaison auth, recherche |
 
 ## Tests
+- `npm test` : unitaires + SQL (PGlite), sans réseau.
+- `npm run ui-smoke` : l'interface dans un vrai Chromium (micro simulé, API simulée) — `npm run build && npm start` d'abord.
+- `npm run smoke` (`scripts/smoke.sh`) : bout en bout contre un **vrai** Supabase local + LLM (non exécuté en CI).
 `tests/` : boucle avec faux LLM scripté (`helpers/fakeLlm.ts`), faux client Supabase (`helpers/fakeSupabase.ts`),
 et un **vrai Postgres en WASM (PGlite)** qui exécute les migrations, le RLS, les droits et la fonction de stock.

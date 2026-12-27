@@ -38,7 +38,7 @@ export const IDS = {
   boulon16: "00000000-0000-4000-8000-0000000000a8",
 } as const;
 
-/** Base fraîche : stubs Supabase → migrations 001..004 → (optionnel) seed. */
+/** Base fraîche : stubs Supabase → migrations 001..005 → (optionnel) seed. */
 export async function createDb(opts: { seed?: boolean } = {}): Promise<PGlite> {
   const db = new PGlite({ extensions: { pg_trgm, pgcrypto, unaccent } });
   await db.exec(SUPABASE_STUBS);
@@ -47,6 +47,7 @@ export async function createDb(opts: { seed?: boolean } = {}): Promise<PGlite> {
     "migrations/002_rls_policies.sql",
     "migrations/003_atomic_stock.sql",
     "migrations/004_users_search_rates.sql",
+    "migrations/005_rate_limit.sql",
   ]) {
     await db.exec(sql(f));
   }

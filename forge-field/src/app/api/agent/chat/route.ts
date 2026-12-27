@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { v4 as uuidv4 } from "uuid";
 import { authenticate } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rateLimit";
+import { audioRules, chatRules, rateLimitResponse } from "@/lib/rateLimitRules";
 import { runAgentLoop } from "@/lib/agent/orchestrator";
 import { transcribeAudioWithWhisper } from "@/lib/utils/whisper";
 import type { AgentChatResponse } from "@/types/agent";
@@ -35,6 +37,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // Limitation de débit AVANT tout travail coûteux (lecture du corps, Whisper, LLM).
+    const limited = rateLimitResponse(await checkRateLimit(chatRules(auth)));
+    if (limited) return limited;
+
     const contentType = req.headers.get("content-type") ?? "";
     let rawBody: Record<string, unknown>;
     let audioBuffer: Buffer | undefined;
@@ -55,6 +61,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             { status: 413 }
           );
         }
+        const audioLimited = rateLimitResponse(await checkRateLimit(audioRules(auth)));
+        if (audioLimited) return audioLimited;
         audioBuffer = Buffer.from(await audioFile.arrayBuffer());
         audioMimeType = audioFile.type || "audio/webm";
       }

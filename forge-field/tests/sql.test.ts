@@ -166,3 +166,64 @@ describe("création d'utilisateur depuis auth.users", () => {
     expect(r.rows[0]!.n).toBe(0);
   });
 });
+
+describe("check_rate_limit (migration 005)", () => {
+  const hit = async (key: string, limit = 3, window = 60) =>
+    (await db.query<{ r: { allowed: boolean; remaining: number; retry_after: number } }>(
+      `SELECT check_rate_limit($1,$2,$3) AS r`,
+      [key, limit, window]
+    )).rows[0]!.r;
+
+  it("autorise jusqu'à la limite puis refuse, avec un retry_after cohérent", async () => {
+    const out = [];
+    for (let i = 0; i < 5; i++) out.push(await hit("t:basic"));
+    expect(out.map((r) => r.allowed)).toEqual([true, true, true, false, false]);
+    expect(out.map((r) => r.remaining)).toEqual([2, 1, 0, 0, 0]);
+    expect(out[3]!.retry_after).toBeGreaterThanOrEqual(1);
+    expect(out[3]!.retry_after).toBeLessThanOrEqual(60);
+  });
+
+  it("les clés sont indépendantes (un utilisateur ne consomme pas le quota d'un autre)", async () => {
+    for (let i = 0; i < 4; i++) await hit("t:user-a");
+    expect((await hit("t:user-a")).allowed).toBe(false);
+    expect((await hit("t:user-b")).allowed).toBe(true);
+  });
+
+  it("repart à zéro à la fenêtre suivante", async () => {
+    expect((await hit("t:window", 1, 1)).allowed).toBe(true);
+    expect((await hit("t:window", 1, 1)).allowed).toBe(false);
+    await new Promise((r) => setTimeout(r, 1100));
+    expect((await hit("t:window", 1, 1)).allowed).toBe(true);
+  });
+
+  it("exactement `limit` appels passent sous charge concurrente", async () => {
+    const results = await Promise.all(Array.from({ length: 20 }, () => hit("t:burst", 5)));
+    expect(results.filter((r) => r.allowed)).toHaveLength(5);
+  });
+
+  it.each([
+    ["clé vide", ["", 3, 60]],
+    ["limite nulle", ["k", 0, 60]],
+    ["fenêtre nulle", ["k", 3, 0]],
+    ["clé démesurée", ["x".repeat(201), 3, 60]],
+  ])("rejette des paramètres invalides (%s)", async (_l, args) => {
+    await expect(db.query(`SELECT check_rate_limit($1,$2,$3)`, args as unknown[])).rejects.toThrow(/INVALID_RATE_LIMIT/);
+  });
+
+  it("purge uniquement les compteurs de plus de 2 jours", async () => {
+    await db.query(`INSERT INTO rate_limits VALUES ('t:old', now() - interval '3 days', 9), ('t:recent', now() - interval '1 day', 9)`);
+    const purged = (await db.query<{ n: number }>(`SELECT purge_rate_limits() AS n`)).rows[0]!.n;
+    expect(purged).toBeGreaterThanOrEqual(1);
+    const left = await db.query<{ key: string }>(`SELECT key FROM rate_limits WHERE key IN ('t:old','t:recent')`);
+    expect(left.rows.map((r) => r.key)).toEqual(["t:recent"]);
+  });
+
+  it("inaccessible depuis le navigateur : fonction refusée à anon/authenticated, table illisible", async () => {
+    const call = () => db.query(`SELECT check_rate_limit('x', 1, 60)`);
+    await expect(asRole(db, "anon", {}, call)).rejects.toThrow(/permission denied/i);
+    await expect(asRole(db, "authenticated", { sub: crypto.randomUUID() }, call)).rejects.toThrow(/permission denied/i);
+    const rows = await asRole(db, "authenticated", { sub: crypto.randomUUID() }, () => db.query(`SELECT * FROM rate_limits`));
+    expect(rows.rows).toHaveLength(0); // RLS sans policy
+    await expect(asRole(db, "service_role", {}, call)).resolves.toBeDefined();
+  });
+});

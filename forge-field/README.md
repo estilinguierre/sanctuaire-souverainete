@@ -9,13 +9,20 @@ POST /api/agent/chat   Authorization: Bearer <JWT Supabase>
 → { "success": true, "ai_response": "…", "actions_executed": [ … ], "session_key": "…" }
 ```
 
+```
+POST /api/chantiers/:id/close   Authorization: Bearer <JWT>   (rôle chef_chantier ou admin)
+→ passe le chantier en « cloture » puis génère automatiquement l'étude de cas SEO local (Outil D)
+  { "success": true, "status": "cloture", "seo_post": { "post_id", "titre", "mots_cles" } | null, "seo_error"? }
+```
+La clôture reste acquise même si la rédaction SEO échoue (le brouillon peut être regénéré).
+
 ## Démarrage
 
 ```bash
 npm install
 cp .env.example .env.local        # renseigner Supabase + provider LLM + Whisper
 npm run dev
-npm test                          # 125+ tests, sans réseau ni clé API
+npm test                          # 150+ tests, sans réseau ni clé API
 ```
 
 ### Base de données
@@ -39,8 +46,8 @@ LLM_PROVIDER=openai_compat
 LLM_BASE_URL=http://localhost:11434/v1   # Ollama / vLLM
 LLM_MODEL=hermes3
 ```
-Les tests couvrent la conversion de messages et le parsing des appels d'outils de ce chemin
-(SDK simulé) ; **le comportement réel du modèle Hermes doit être validé sur votre machine**.
+Les appels d'outils sont lus au format natif OpenAI **et** au format texte Hermes `<tool_call>…</tool_call>`
+(repli automatique). Les tests couvrent ce chemin avec un SDK simulé ; **le comportement réel du modèle Hermes doit être validé sur votre machine**.
 
 ## Architecture
 | Fichier | Rôle |

@@ -118,7 +118,14 @@ class OpenAICompatProvider implements LlmProvider {
       }
       toolCalls.push({ id: c.id, name: c.function.name, input });
     }
-    return { text: (msg?.content ?? "").trim(), toolCalls };
+    let text = (msg?.content ?? "").trim();
+    // Hermes servi par Ollama/vLLM sans parseur d'outils natif écrit ses appels en texte <tool_call>…</tool_call>.
+    if (toolCalls.length === 0) {
+      const parsed = parseHermesToolCalls(text);
+      toolCalls.push(...parsed.toolCalls);
+      text = parsed.text;
+    }
+    return { text, toolCalls };
   }
 
   async complete(prompt: string, maxTokens = 2048) {
@@ -181,6 +188,32 @@ export function toOpenAIMessages(messages: LlmMessage[]): OpenAI.Chat.ChatComple
         : {}),
     };
   });
+}
+
+/**
+ * Extrait les appels d'outils au format Hermes : <tool_call>{"name": "...", "arguments": {...}}</tool_call>.
+ * Tolère `arguments` sous forme de chaîne JSON ; ignore silencieusement les blocs illisibles
+ * (le LLM verra alors qu'aucun outil n'a tourné). Retourne le texte sans les balises.
+ */
+export function parseHermesToolCalls(content: string): LlmChatResult {
+  const toolCalls: LlmToolCall[] = [];
+  const re = /<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/g;
+  let i = 0;
+  for (const m of content.matchAll(re)) {
+    try {
+      const obj: unknown = JSON.parse(m[1] ?? "");
+      if (!obj || typeof obj !== "object") continue;
+      const { name, arguments: rawArgs } = obj as { name?: unknown; arguments?: unknown };
+      if (typeof name !== "string" || name.length === 0) continue;
+      let input: unknown = rawArgs ?? {};
+      if (typeof input === "string") input = JSON.parse(input || "{}");
+      if (!input || typeof input !== "object" || Array.isArray(input)) input = {};
+      toolCalls.push({ id: `hermes_${i++}`, name, input: input as Record<string, unknown> });
+    } catch {
+      // bloc malformé : ignoré
+    }
+  }
+  return { text: content.replace(re, "").trim(), toolCalls };
 }
 
 // ─── Factory ──────────────────────────────────────────────────────────────────

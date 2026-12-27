@@ -10,7 +10,7 @@ import { runAgentLoop } from "@/lib/agent/orchestrator";
 import { transcribeAudioWithWhisper } from "@/lib/utils/whisper";
 import { GET, POST } from "@/app/api/agent/chat/route";
 
-const AUTH = { tenantId: "11111111-1111-4111-8111-111111111111", userId: "22222222-2222-4222-8222-222222222222" };
+const AUTH = { role: "employe" as const, tenantId: "11111111-1111-4111-8111-111111111111", userId: "22222222-2222-4222-8222-222222222222" };
 const mAuth = vi.mocked(authenticate);
 const mRun = vi.mocked(runAgentLoop);
 const mWhisper = vi.mocked(transcribeAudioWithWhisper);

@@ -176,3 +176,67 @@ describe("OpenAICompatProvider (LLM_PROVIDER=openai_compat → Hermes via Ollama
     expect(getLlm().model).toBe("hermes-3-llama-3.1-8b");
   });
 });
+
+import { parseHermesToolCalls } from "@/lib/llm/provider";
+
+describe("parseHermesToolCalls (Hermes en mode texte)", () => {
+  it("extrait un appel <tool_call> et retire les balises du texte", () => {
+    const r = parseHermesToolCalls(
+      'Je mets à jour.\n<tool_call>\n{"name": "updateStock", "arguments": {"qty": 3}}\n</tool_call>'
+    );
+    expect(r.toolCalls).toEqual([{ id: "hermes_0", name: "updateStock", input: { qty: 3 } }]);
+    expect(r.text).toBe("Je mets à jour.");
+  });
+
+  it("gère plusieurs appels et des arguments sous forme de chaîne JSON", () => {
+    const r = parseHermesToolCalls(
+      '<tool_call>{"name":"a","arguments":"{\\"x\\":1}"}</tool_call><tool_call>{"name":"b","arguments":{}}</tool_call>'
+    );
+    expect(r.toolCalls.map((c) => [c.id, c.name, c.input])).toEqual([["hermes_0", "a", { x: 1 }], ["hermes_1", "b", {}]]);
+  });
+
+  it.each([
+    ["JSON invalide", "<tool_call>{pas du json}</tool_call>"],
+    ["sans nom", '<tool_call>{"arguments":{}}</tool_call>'],
+    ["nom non-texte", '<tool_call>{"name":5}</tool_call>'],
+    ["bloc non fermé", '<tool_call>{"name":"a"}'],
+    ["JSON scalaire", "<tool_call>42</tool_call>"],
+  ])("ignore un bloc illisible (%s) sans lever d'exception", (_l, text) => {
+    expect(parseHermesToolCalls(text).toolCalls).toEqual([]);
+  });
+
+  it("des arguments non-objet deviennent {} (Zod rejettera l'appel proprement)", () => {
+    const r = parseHermesToolCalls('<tool_call>{"name":"a","arguments":[1,2]}</tool_call>');
+    expect(r.toolCalls[0]!.input).toEqual({});
+  });
+
+  it("laisse un texte sans appel inchangé", () => {
+    expect(parseHermesToolCalls("Compris.")).toEqual({ text: "Compris.", toolCalls: [] });
+  });
+});
+
+describe("OpenAICompatProvider — repli sur <tool_call> texte", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.clearAllMocks();
+    process.env["LLM_PROVIDER"] = "openai_compat";
+  });
+
+  it("utilise le parseur Hermes quand l'API ne renvoie pas de tool_calls natifs", async () => {
+    h.openaiCreate.mockResolvedValue({
+      choices: [{ message: { content: 'OK\n<tool_call>{"name":"updateStock","arguments":{"qty":2}}</tool_call>', tool_calls: [] } }],
+    });
+    const { getLlm } = await import("@/lib/llm/provider");
+    const res = await getLlm().chat({ system: "s", messages: [], tools: [TOOL] });
+    expect(res).toEqual({ text: "OK", toolCalls: [{ id: "hermes_0", name: "updateStock", input: { qty: 2 } }] });
+  });
+
+  it("préfère les tool_calls natifs quand ils existent (pas de double comptage)", async () => {
+    h.openaiCreate.mockResolvedValue({
+      choices: [{ message: { content: '<tool_call>{"name":"x","arguments":{}}</tool_call>', tool_calls: [{ id: "n1", type: "function", function: { name: "updateStock", arguments: "{}" } }] } }],
+    });
+    const { getLlm } = await import("@/lib/llm/provider");
+    const res = await getLlm().chat({ system: "s", messages: [], tools: [TOOL] });
+    expect(res.toolCalls.map((c) => c.id)).toEqual(["n1"]);
+  });
+});

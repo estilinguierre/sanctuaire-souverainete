@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "ui-smoke": "node scripts/ui-smoke.mjs",
-    "smoke": "bash scripts/smoke.sh"
+    "smoke": "bash scripts/smoke.sh",
+    "doctor": "node scripts/doctor.mjs",
+    "create-user": "node scripts/create-user.mjs",
+    "build-sql": "node scripts/build-sql.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

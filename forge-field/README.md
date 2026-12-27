@@ -1,5 +1,7 @@
 # Forge Field — « Le Cerveau » (agent Jarvis de Chantier)
 
+> **Première installation ? Suis [GUIDE-DEMARRAGE.md](GUIDE-DEMARRAGE.md)** (pas à pas, avec `npm run doctor` pour diagnostiquer).
+
 Orchestrateur IA : texte ou voix (Whisper) → intention → outils (stock, dépenses, devis, SEO local) → PostgreSQL (Supabase).
 
 ```
@@ -39,13 +41,16 @@ en panne, 503 plutôt qu'un LLM sans garde-fou. Variables `RATE_LIMIT_*` dans `.
 
 ```bash
 npm install
-cp .env.example .env.local        # renseigner Supabase + provider LLM + Whisper
+cp .env.example .env.local        # (Windows : copy)        # renseigner Supabase + provider LLM + Whisper
 npm run dev
+npm run doctor                   # vérifie l'installation, en français
+npm run create-user -- email mdp # crée un compte de connexion
 npm test                          # 215+ tests, sans réseau ni clé API
 ```
 
 ### Base de données
-Appliquer dans l'ordre `supabase/migrations/001…005`, puis (démo) `supabase/seed.sql`
+**Le plus simple :** coller `supabase/setup-complet.sql` (généré par `npm run build-sql`) dans le SQL Editor.
+Ou appliquer dans l'ordre `supabase/migrations/001…005`, puis (démo) `supabase/seed.sql`
 (`supabase db reset` fait les deux). La fonction `apply_stock_movement` n'est appelable que par le `service_role`.
 
 ### Créer un utilisateur (tenant + rôle)

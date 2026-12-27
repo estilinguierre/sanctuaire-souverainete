@@ -11,7 +11,7 @@ import path from "node:path";
 const root = path.resolve(__dirname, "../../supabase");
 const sql = (rel: string) => readFileSync(path.join(root, rel), "utf8");
 
-const SUPABASE_STUBS = `
+export const SUPABASE_STUBS = `
   CREATE ROLE anon NOLOGIN;
   CREATE ROLE authenticated NOLOGIN;
   CREATE ROLE service_role NOLOGIN BYPASSRLS;

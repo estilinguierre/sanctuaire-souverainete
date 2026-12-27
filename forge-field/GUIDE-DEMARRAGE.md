@@ -6,6 +6,10 @@ Si ça coince : copie le message d'erreur **en entier** (texte rouge) et demande
 > **Windows ?** Ouvre le dossier `forge-field` dans l'Explorateur, clique dans la barre d'adresse, tape `cmd`, Entrée.
 > Une fenêtre noire s'ouvre, déjà placée au bon endroit : c'est là que tu tapes les commandes ci-dessous.
 
+> **Raccourci :** après l'étape 1 (récupérer le code) et l'étape 3 (créer la base Supabase), tu peux **double-cliquer sur `LANCER.bat`**
+> (Windows) ou `lancer.command` (Mac). Il fait l'installation, ouvre le fichier de configuration, lance la vérification
+> et démarre l'application. Si quelque chose manque, il s'arrête et te dit quoi corriger.
+
 ---
 
 ## Ce qu'il te faut
